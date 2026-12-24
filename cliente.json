@@ -1,11 +1,18 @@
 {
-  "client_id": "https://carlosheb8-droid.github.io/folga/cliente.json",
-  "client_name": "Folga",
-  "client_uri": "https://carlosheb8-droid.github.io/folga/",
-  "logo_uri": "https://carlosheb8-droid.github.io/folga/icone-512.png",
-  "redirect_uris": ["https://carlosheb8-droid.github.io/folga/"],
-  "grant_types": ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:device_code"],
-  "response_types": ["code"],
-  "token_endpoint_auth_method": "none",
-  "scope": "openid profile email offline_access"
+ "client_id": "https://carlosheb8-droid.github.io/folga/cliente.json",
+ "client_name": "Folga",
+ "client_uri": "https://carlosheb8-droid.github.io/folga/",
+ "logo_uri": "https://carlosheb8-droid.github.io/folga/icone-512.png",
+ "redirect_uris": [
+  "https://carlosheb8-droid.github.io/folga/"
+ ],
+ "grant_types": [
+  "authorization_code",
+  "refresh_token"
+ ],
+ "response_types": [
+  "code"
+ ],
+ "token_endpoint_auth_method": "none",
+ "scope": "openid profile email offline_access"
 }

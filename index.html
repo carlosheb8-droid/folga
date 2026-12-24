@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hf7ovAQX18SgUlFQPPjVwtqjFkJgjzrHfCANIGUehc4=' 'sha256-8zN0Ptw/P6DWvgyuZ24IWZMg4IkWOsr0rYF952JWfNE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cGGoC9bH1esUdA+WDxmihB+zq5DMvtLBTstoEzjzS0E=' 'sha256-VhGKFk/G7iF56BBw7m/HSDsxlps/xv+19Jv4imEj25U='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://auth.panorama.belvo.com https://folga-ponte.leve-app.workers.dev; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Folga</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -56,6 +56,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   if (!ios) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'app.webmanifest'; document.head.append(l); }
   const limpa = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const cru = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), txt = u => btoa(String.fromCharCode(...u));
+  /* voltou do login da Belvo: o código só serve com o segredo que está no cofre do ícone */
+  const q = new URLSearchParams(location.search), cod = q.get('code'), est = q.get('state');
+  if (q.has('state') && (cod || q.has('error'))) {
+    history.replaceState(null, '', location.pathname);
+    const v = {folga: 5, c: cod || '', s: est, iss: q.get('iss') || '', t: Date.now()};
+    if (cod && ios && !app && !sessionStorage.getItem('folga-aqui')) {
+      diz('<h1>Entrou. Falta um passo</h1><ol><li><span>Toque em <b>Copiar</b> aqui embaixo</span></li><li><span>Feche esta página e abra o Folga pelo ícone</span></li><li><span>Toque em <b>Colar</b></span></li></ol><button id="cop" style="margin-top:20px">Copiar</button><p id="nao" role="status"></p>');
+      $('#cop').onclick = async () => { const t = JSON.stringify(v); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch {} a.remove(); } $('#nao').textContent = ok ? 'Copiado. Agora abra o Folga pelo ícone.' : 'Não consegui copiar. Tente de novo.'; };
+      return;
+    }
+    if (cod) poe('folga-volta', JSON.stringify(v));
+  }
   if (ios && !app && !sessionStorage.getItem('folga-aqui')) {
     diz('<h1>Põe o Folga na tela de início</h1><ol><li><span>Toque em <b>Compartilhar</b>. Se não aparecer, está nos três pontinhos</span></li><li><span>Escolha <b>Adicionar à Tela de Início</b>. Pode estar em Ver Mais</span></li><li><span>Feche aqui e abra pelo ícone</span></li></ol><p>Não tem essa opção? Esta página abriu dentro de outro app. Toque na bússola para ir ao Safari.</p><button id="aqui">Usar no navegador mesmo</button>');
     $('#aqui').onclick = () => { sessionStorage.setItem('folga-aqui', '1'); location.reload(); };
