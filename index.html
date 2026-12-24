@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hf7ovAQX18SgUlFQPPjVwtqjFkJgjzrHfCANIGUehc4=' 'sha256-o8E8TTrvRgwSk+NJfEpf5E8IET/f6xuUCa0vaUHOaZs='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Folga</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Folga">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1f2ad1">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<style>
+@font-face{font-family:"Hanken Grotesk";font-weight:100 900;font-display:swap;src:url(fontes/hanken.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0}
+html{background:#1f2ad1;color:#fff;font:400 17px/1.45 "Hanken Grotesk",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100svh;display:flex;flex-direction:column;overflow-x:hidden}
+#vao{display:block;width:100%;height:clamp(190px,38svh,340px);flex:none}
+#dizer{width:100%;max-width:440px;margin:0 auto;padding:20px 24px max(28px,env(safe-area-inset-bottom))}
+#dizer[hidden]{display:none}
+h1{font-size:30px;line-height:1.12;font-weight:500;letter-spacing:-.02em;text-wrap:balance}
+ol{list-style:none;padding:0;margin:22px 0 0;counter-reset:p}
+li{counter-increment:p;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:9px 0}
+li::before{content:counter(p);width:36px;height:36px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font-weight:600}
+b{font-weight:600}
+p{margin-top:12px;color:#d9dcff}
+form{margin-top:20px;display:grid;gap:10px}
+input{width:100%;min-height:56px;border:2px solid #5b64dd;border-radius:28px;padding:0 20px;font:inherit;font-size:18px;background:#353fd6;color:#fff}
+input:focus-visible{outline:3px solid #ffb8a6;outline-offset:2px}
+button{font:inherit;font-weight:600;min-height:56px;border:0;border-radius:28px;padding:0 24px;background:#ff6a4a;color:#1a0f3a;width:100%}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#aqui{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;margin-top:10px}
+#nao{min-height:1.45em}
+</style>
+</head>
+<body>
+<svg id="vao" aria-hidden="true" preserveAspectRatio="none"></svg>
+<div id="dizer" hidden></div>
+<script>
+(async () => {
+  /* dentro de outra página, não abre */
+  if (top !== self) return;
+  const $ = s => document.querySelector(s), le = k => { try { return localStorage.getItem(k); } catch { return null; } }, poe = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  /* a marca: linhas retas que se abrem no meio */
+  const W = innerWidth, H = $('#vao').clientHeight, c = H * .56, g = H * .2, sg = Math.min(190, W * .4), N = 40;
+  $('#vao').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('#vao').innerHTML = [-1, 1].map(l => Array.from({length: 60}, (_, j) => { const d = (j + .25) * 8.9, e = g * Math.exp(-d / 110); if (l < 0 ? c - d < -8 : c + d > H + 8) return ''; let p = 'M'; for (let i = 0; i <= N; i++) { const x = -12 + (W + 24) * i / N; p += (i ? 'L' : '') + x.toFixed(1) + ' ' + (c + l * (d + e * Math.exp(-(((x - W / 2) / sg) ** 2)))).toFixed(1); } return `<path d="${p}" fill="none" stroke="${j < 2 ? '#ff6a4a' : '#fff'}" stroke-width="${(1.2 + 2.4 * Math.exp(-d / 55)).toFixed(2)}" opacity="${(1 - Math.max(0, d / H - .3)).toFixed(2)}"/>`; }).join('')).join('');
+  const diz = h => { $('#dizer').innerHTML = h; $('#dizer').hidden = false; };
+  navigator.serviceWorker?.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  /* no iPhone o ícone guarda o endereço de agora, com o código; com manifesto ele perderia o código */
+  if (!ios) { const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'app.webmanifest'; document.head.append(l); }
+  const limpa = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cru = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), txt = u => btoa(String.fromCharCode(...u));
+  if (ios && !app && !sessionStorage.getItem('folga-aqui')) {
+    diz('<h1>Põe o Folga na tela de início</h1><ol><li><span>Toque em <b>Compartilhar</b>. Se não aparecer, está nos três pontinhos</span></li><li><span>Escolha <b>Adicionar à Tela de Início</b>. Pode estar em Ver Mais</span></li><li><span>Feche aqui e abra pelo ícone</span></li></ol><p>Não tem essa opção? Esta página abriu dentro de outro app. Toque na bússola para ir ao Safari.</p><button id="aqui">Usar no navegador mesmo</button>');
+    $('#aqui').onclick = () => { sessionStorage.setItem('folga-aqui', '1'); location.reload(); };
+    return;
+  }
+  let dados;
+  try { const r = await fetch('app.bin'); if (!r.ok) throw 0; dados = new Uint8Array(await r.arrayBuffer()); }
+  catch { diz('<h1>Sem internet</h1><p>Na primeira vez o app precisa dela. Depois abre sem.</p><button id="den" style="margin-top:20px">Tentar de novo</button>'); $('#den').onclick = () => location.reload(); return; }
+  const sal = dados.slice(0, 16), iv = dados.slice(16, 28), corpo = dados.slice(28);
+  const abre = async c => {
+    const k = await crypto.subtle.importKey('raw', c, 'AES-GCM', false, ['decrypt']);
+    const z = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, k, corpo);
+    return new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  };
+  const deCodigo = async t => new Uint8Array(await crypto.subtle.deriveBits({name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000}, await crypto.subtle.importKey('raw', new TextEncoder().encode(limpa(t)), 'PBKDF2', false, ['deriveBits']), 256));
+  const entra = async (c, tira) => { const h = await abre(c); poe('folga-chave', txt(c)); if (tira) history.replaceState(null, '', location.pathname + location.search); document.open(); document.write(h); document.close(); };
+  const guardada = le('folga-chave'), doLink = limpa(location.hash), rota = /^#[a-z]{3,12}$/.test(location.hash);
+  if (guardada) try { return await entra(cru(guardada), !rota); } catch {}
+  if (doLink && !rota) try { return await entra(await deCodigo(doLink), true); } catch {}
+  const veio = doLink && !rota;
+  diz(`<h1>${veio ? 'Esse link não abre' : 'Qual é o seu código?'}</h1><p>${veio ? 'O código do final não confere. Cole aqui o certo.' : 'É o que veio no fim do link.'}</p><form><input id="cod" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Código"><button>Abrir</button></form><p id="nao" role="status"></p>`);
+  $('form').onsubmit = async e => {
+    e.preventDefault(); $('#nao').textContent = 'Abrindo…';
+    const t = $('#cod').value;
+    try { await entra(await deCodigo(t.includes('#') ? t.split('#').pop() : t), true); } catch { $('#nao').textContent = 'Não é esse. Confira e tente de novo.'; }
+  };
+})();
+</script>
+</body>
+</html>
